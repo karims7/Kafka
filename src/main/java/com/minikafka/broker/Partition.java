@@ -1,6 +1,9 @@
 package com.minikafka.broker;
 
 import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import java.util.concurrent.atomic.AtomicLong;
 
 /*
     Filing Cabinet (Partition) = one per topic Partition.
@@ -17,6 +20,20 @@ import java.util.List;
 */
 
 public class Partition {
+
+    private static final Logger Logger = Logger.getLogger(Partition.class.getName()); // prints status updates to your
+                                                                                      // console: a file fails to open,
+                                                                                      // a segment gets created etc.
+
+    private static final int DEFAULT_SEGMENT_SIZE = 1024 * 1024; // 1MB Segment (drawer) size.
+    private static final String LOG_SUFFIX = ".log"; // Segment files end in .log
+    private static final String INDEX_SUFFIX = ".index";
+
+    private final int id; // Partition's (cabinet's) ID
+    private int leader; // which broker is currently in charge of this partition.
+    private List<Integer> followers; // list of backup broker IDs.
+    private final String baseDirectory; // permenant folder path on disk where this partition's segments live.
+    private final AtomicLong nextOffset;
 
     public Partition(int id, int leader, List<Integer> followers, String baseDirectory) {
 
