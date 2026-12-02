@@ -1,4 +1,5 @@
-package com.simplekafka.broker;
+
+package com.minikafka.broker;
 
 import java.io.File;
 import java.io.IOException;
@@ -20,8 +21,8 @@ import java.util.logging.Logger;
 /**
  * A simplified implementation of a Kafka-like broker
  */
-public class MiniKafkaBroker {
-    private static final Logger LOGGER = Logger.getLogger(MiniKafkaBroker.class.getName());
+public class Broker {
+    private static final Logger LOGGER = Logger.getLogger(Broker.class.getName());
     private static final String DATA_DIR = "data";
 
     private final int brokerId;
@@ -35,7 +36,7 @@ public class MiniKafkaBroker {
     private final Map<Integer, BrokerInfo> clusterMetadata;
     private final ZookeeperClient zkClient;
 
-    public MiniKafkaBroker(int brokerId, String host, int port, int zkPort) throws IOException {
+    public Broker(int brokerId, String host, int port, int zkPort) throws IOException {
         this.brokerId = brokerId;
         this.brokerHost = host;
         this.brokerPort = port;
@@ -196,7 +197,7 @@ public class MiniKafkaBroker {
      */
     public static void main(String[] args) {
         if (args.length < 3) {
-            System.out.println("Usage: MiniKafkaBroker <brokerId> <host> <port> [zkPort]");
+            System.out.println("Usage: Broker <brokerId> <host> <port> [zkPort]");
             System.exit(1);
         }
 
@@ -206,7 +207,7 @@ public class MiniKafkaBroker {
             int port = Integer.parseInt(args[2]);
             int zkPort = args.length > 3 ? Integer.parseInt(args[3]) : 2181;
 
-            MiniKafkaBroker broker = new MiniKafkaBroker(brokerId, host, port, zkPort);
+            Broker broker = new Broker(brokerId, host, port, zkPort);
             broker.start();
 
             // Add shutdown hook
@@ -355,7 +356,7 @@ public class MiniKafkaBroker {
     private void electController() {
         try {
             String controllerPath = "/controller";
-            
+
             // First, make sure the node doesn't already exist (or is empty)
             boolean nodeExists = zkClient.exists(controllerPath);
             if (nodeExists) {
@@ -367,17 +368,17 @@ public class MiniKafkaBroker {
                     LOGGER.info("Deleted empty controller node");
                 }
             }
-            
+
             // Now try to create the node
             boolean becameController = false;
             if (!nodeExists) {
                 becameController = zkClient.createEphemeralNode(controllerPath, String.valueOf(brokerId));
             }
-            
+
             if (becameController) {
                 isController.set(true);
                 LOGGER.info("This broker is now the active controller");
-                
+
                 // As controller, ensure all topics are properly replicated
                 rebalancePartitions();
             } else {
@@ -396,15 +397,15 @@ public class MiniKafkaBroker {
                     }).start();
                     return;
                 }
-                
+
                 LOGGER.info("Current controller is broker " + controllerId);
-                
+
                 // Watch controller node for changes
                 zkClient.watchNode(controllerPath, this::onControllerChange);
             }
         } catch (Exception e) {
             LOGGER.log(Level.SEVERE, "Controller election failed", e);
-            
+
             // Try again after a delay
             new Thread(() -> {
                 try {
