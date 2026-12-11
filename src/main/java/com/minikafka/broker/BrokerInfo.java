@@ -48,7 +48,7 @@
  */
 
 
-package main.java.com.minikafka.broker;
+package com.minikafka.broker;
 
 /**
  * Holds information about a broker in the MiniKafka cluster

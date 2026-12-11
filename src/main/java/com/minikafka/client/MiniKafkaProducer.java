@@ -1,4 +1,4 @@
-package com.simplekafka.client;
+package com.minikafka.client;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -7,7 +7,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * Example producer for Build Your Own Kafka
+ * Example producer for MiniKafka
  */
 public class MiniKafkaProducer {
     private static final Logger LOGGER = Logger.getLogger(MiniKafkaProducer.class.getName());

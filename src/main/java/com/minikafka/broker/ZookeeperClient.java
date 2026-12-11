@@ -1,4 +1,4 @@
-package com.simplekafka.broker;
+package com.minikafka.broker;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -21,37 +21,37 @@ import org.apache.zookeeper.data.Stat;
 public class ZookeeperClient implements Watcher {
     private static final Logger LOGGER = Logger.getLogger(ZookeeperClient.class.getName());
     private static final int SESSION_TIMEOUT = 30000;
-    
+
     private final String host;
     private final int port;
     private ZooKeeper zooKeeper;
     private CountDownLatch connectedSignal = new CountDownLatch(1);
-    
+
     public ZookeeperClient(String host, int port) {
         this.host = host;
         this.port = port;
     }
-    
+
     /**
      * Connect to ZooKeeper
      */
     public void connect() throws IOException, InterruptedException {
         zooKeeper = new ZooKeeper(getConnectString(), SESSION_TIMEOUT, this);
         connectedSignal.await();
-        
+
         // Create required paths if they don't exist
         createPath("/brokers");
         createPath("/topics");
         createPath("/controller");
     }
-    
+
     /**
      * Get connection string
      */
     public String getConnectString() {
         return host + ":" + port;
     }
-    
+
     /**
      * Close connection
      */
@@ -60,7 +60,7 @@ public class ZookeeperClient implements Watcher {
             zooKeeper.close();
         }
     }
-    
+
     /**
      * Create a persistent node
      */
@@ -74,7 +74,7 @@ public class ZookeeperClient implements Watcher {
             LOGGER.info("Updated persistent node: " + path);
         }
     }
-    
+
     /**
      * Create an ephemeral node
      */
@@ -89,7 +89,7 @@ public class ZookeeperClient implements Watcher {
             return false;
         }
     }
-    
+
     /**
      * Check if path exists
      */
@@ -97,7 +97,7 @@ public class ZookeeperClient implements Watcher {
         Stat stat = zooKeeper.exists(path, false);
         return stat != null;
     }
-    
+
     /**
      * Get data from a node
      */
@@ -105,14 +105,14 @@ public class ZookeeperClient implements Watcher {
         byte[] data = zooKeeper.getData(path, false, null);
         return new String(data);
     }
-    
+
     /**
      * Set data for a node
      */
     public void setData(String path, String data) throws KeeperException, InterruptedException {
         zooKeeper.setData(path, data.getBytes(), -1);
     }
-    
+
     /**
      * Get children of a path
      */
@@ -123,7 +123,7 @@ public class ZookeeperClient implements Watcher {
             return new ArrayList<>();
         }
     }
-    
+
     /**
      * Create a path recursively
      */
@@ -132,14 +132,14 @@ public class ZookeeperClient implements Watcher {
             if (path.equals("/")) {
                 return;
             }
-            
+
             int lastSlashIndex = path.lastIndexOf('/');
             if (lastSlashIndex > 0) {
                 // Create parent path recursively
                 String parentPath = path.substring(0, lastSlashIndex);
                 createPath(parentPath);
             }
-            
+
             if (zooKeeper.exists(path, false) == null) {
                 zooKeeper.create(path, new byte[0], ZooDefs.Ids.OPEN_ACL_UNSAFE, CreateMode.PERSISTENT);
                 LOGGER.info("Created ZooKeeper path: " + path);
@@ -148,7 +148,7 @@ public class ZookeeperClient implements Watcher {
             LOGGER.log(Level.WARNING, "Failed to create path: " + path, e);
         }
     }
-    
+
     /**
      * Watch for children changes
      */
@@ -173,7 +173,7 @@ public class ZookeeperClient implements Watcher {
             LOGGER.log(Level.SEVERE, "Failed to watch children for path: " + path, e);
         }
     }
-    
+
     /**
      * Watch for node changes
      */
@@ -192,7 +192,7 @@ public class ZookeeperClient implements Watcher {
             LOGGER.log(Level.SEVERE, "Failed to watch node: " + path, e);
         }
     }
-    
+
     /**
      * Delete a node
      */
@@ -202,7 +202,7 @@ public class ZookeeperClient implements Watcher {
             LOGGER.info("Deleted node: " + path);
         }
     }
-    
+
     /**
      * Process ZooKeeper events
      */
@@ -228,14 +228,14 @@ public class ZookeeperClient implements Watcher {
             }
         }
     }
-    
+
     /**
      * Callback interface for children changes
      */
     public interface ChildrenCallback {
         void onChildrenChanged(List<String> children);
     }
-    
+
     /**
      * Callback interface for node changes
      */

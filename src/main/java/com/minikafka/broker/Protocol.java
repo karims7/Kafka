@@ -7,7 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Defines the wire protocol for Build Your Own Kafka
+ * Defines the wire protocol for MiniKafka
  */
 public class Protocol {
     // Client request types
@@ -15,19 +15,19 @@ public class Protocol {
     public static final byte FETCH = 0x02;
     public static final byte METADATA = 0x03;
     public static final byte CREATE_TOPIC = 0x04;
-    
+
     // Broker response types
     public static final byte PRODUCE_RESPONSE = 0x11;
     public static final byte FETCH_RESPONSE = 0x12;
     public static final byte METADATA_RESPONSE = 0x13;
     public static final byte CREATE_TOPIC_RESPONSE = 0x14;
     public static final byte ERROR_RESPONSE = 0x1F;
-    
+
     // Internal broker communication
     public static final byte REPLICATE = 0x21;
     public static final byte REPLICATE_ACK = 0x22;
     public static final byte TOPIC_NOTIFICATION = 0x23;
-    
+
     /**
      * Send an error response to the client
      */
@@ -39,7 +39,7 @@ public class Protocol {
         buffer.flip();
         channel.write(buffer);
     }
-    
+
     /**
      * Encode a producer request
      */
@@ -54,7 +54,7 @@ public class Protocol {
         buffer.flip();
         return buffer;
     }
-    
+
     /**
      * Encode a fetch request
      */
@@ -69,7 +69,7 @@ public class Protocol {
         buffer.flip();
         return buffer;
     }
-    
+
     /**
      * Encode a metadata request
      */
@@ -79,7 +79,7 @@ public class Protocol {
         buffer.flip();
         return buffer;
     }
-    
+
     /**
      * Encode a create topic request
      */
@@ -93,7 +93,7 @@ public class Protocol {
         buffer.flip();
         return buffer;
     }
-    
+
     /**
      * Encode a replication request
      */
@@ -109,7 +109,7 @@ public class Protocol {
         buffer.flip();
         return buffer;
     }
-    
+
     /**
      * Encode a topic notification
      */
@@ -121,7 +121,7 @@ public class Protocol {
         buffer.flip();
         return buffer;
     }
-    
+
     /**
      * Decode a produce response
      */
@@ -137,13 +137,13 @@ public class Protocol {
             }
             return new ProduceResult(-1, "Invalid response type");
         }
-        
+
         long offset = buffer.getLong();
         byte status = buffer.get();
-        
+
         return new ProduceResult(offset, status == 0 ? null : "Produce failed");
     }
-    
+
     /**
      * Decode a fetch response
      */
@@ -159,20 +159,20 @@ public class Protocol {
             }
             return new FetchResult(new byte[0][], "Invalid response type");
         }
-        
+
         int messageCount = buffer.getInt();
         byte[][] messages = new byte[messageCount][];
-        
+
         for (int i = 0; i < messageCount; i++) {
             long offset = buffer.getLong(); // Skip offset
             int messageSize = buffer.getInt();
             messages[i] = new byte[messageSize];
             buffer.get(messages[i]);
         }
-        
+
         return new FetchResult(messages, null);
     }
-    
+
     /**
      * Decode metadata response
      */
@@ -188,11 +188,11 @@ public class Protocol {
             }
             return new MetadataResult(new ArrayList<>(), new ArrayList<>(), "Invalid response type");
         }
-        
+
         // Parse broker info
         int brokerCount = buffer.getInt();
         List<BrokerInfo> brokers = new ArrayList<>();
-        
+
         for (int i = 0; i < brokerCount; i++) {
             int brokerId = buffer.getInt();
             short hostLength = buffer.getShort();
@@ -200,97 +200,97 @@ public class Protocol {
             buffer.get(hostBytes);
             String host = new String(hostBytes);
             int port = buffer.getInt();
-            
+
             brokers.add(new BrokerInfo(brokerId, host, port));
         }
-        
+
         // Parse topic metadata
         int topicCount = buffer.getInt();
         List<TopicMetadata> topics = new ArrayList<>();
-        
+
         for (int i = 0; i < topicCount; i++) {
             short topicLength = buffer.getShort();
             byte[] topicBytes = new byte[topicLength];
             buffer.get(topicBytes);
             String topicName = new String(topicBytes);
-            
+
             int partitionCount = buffer.getInt();
             List<PartitionMetadata> partitions = new ArrayList<>();
-            
+
             for (int j = 0; j < partitionCount; j++) {
                 int partitionId = buffer.getInt();
                 int leaderId = buffer.getInt();
-                
+
                 int replicas = buffer.getInt();
                 List<Integer> replicaIds = new ArrayList<>();
-                
+
                 for (int k = 0; k < replicas; k++) {
                     replicaIds.add(buffer.getInt());
                 }
-                
+
                 partitions.add(new PartitionMetadata(partitionId, leaderId, replicaIds));
             }
-            
+
             topics.add(new TopicMetadata(topicName, partitions));
         }
-        
+
         return new MetadataResult(brokers, topics, null);
     }
-    
+
     /**
      * Result class for produce operations
      */
     public static class ProduceResult {
         private final long offset;
         private final String error;
-        
+
         public ProduceResult(long offset, String error) {
             this.offset = offset;
             this.error = error;
         }
-        
+
         public long getOffset() {
             return offset;
         }
-        
+
         public String getError() {
             return error;
         }
-        
+
         public boolean isSuccess() {
             return error == null;
         }
     }
-    
+
     /**
      * Result class for fetch operations
      */
     public static class FetchResult {
         private final byte[][] messages;
         private final String error;
-        
+
         public FetchResult(byte[][] messages, String error) {
             this.messages = messages;
             this.error = error;
         }
-        
+
         public byte[][] getMessages() {
             return messages;
         }
-        
+
         public int getMessageCount() {
             return messages.length;
         }
-        
+
         public String getError() {
             return error;
         }
-        
+
         public boolean isSuccess() {
             return error == null;
         }
     }
-    
+
     /**
      * Result class for metadata operations
      */
@@ -298,51 +298,51 @@ public class Protocol {
         private final List<BrokerInfo> brokers;
         private final List<TopicMetadata> topics;
         private final String error;
-        
+
         public MetadataResult(List<BrokerInfo> brokers, List<TopicMetadata> topics, String error) {
             this.brokers = brokers;
             this.topics = topics;
             this.error = error;
         }
-        
+
         public List<BrokerInfo> getBrokers() {
             return brokers;
         }
-        
+
         public List<TopicMetadata> getTopics() {
             return topics;
         }
-        
+
         public String getError() {
             return error;
         }
-        
+
         public boolean isSuccess() {
             return error == null;
         }
     }
-    
+
     /**
      * Topic metadata class
      */
     public static class TopicMetadata {
         private final String name;
         private final List<PartitionMetadata> partitions;
-        
+
         public TopicMetadata(String name, List<PartitionMetadata> partitions) {
             this.name = name;
             this.partitions = partitions;
         }
-        
+
         public String getName() {
             return name;
         }
-        
+
         public List<PartitionMetadata> getPartitions() {
             return partitions;
         }
     }
-    
+
     /**
      * Partition metadata class
      */
@@ -350,21 +350,21 @@ public class Protocol {
         private final int id;
         private final int leader;
         private final List<Integer> replicas;
-        
+
         public PartitionMetadata(int id, int leader, List<Integer> replicas) {
             this.id = id;
             this.leader = leader;
             this.replicas = replicas;
         }
-        
+
         public int getId() {
             return id;
         }
-        
+
         public int getLeader() {
             return leader;
         }
-        
+
         public List<Integer> getReplicas() {
             return replicas;
         }

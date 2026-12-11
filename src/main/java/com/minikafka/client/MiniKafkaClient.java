@@ -1,7 +1,7 @@
-package com.simplekafka.client;
+package com.minikafka.client;
 
-import com.simplekafka.broker.BrokerInfo;
-import com.simplekafka.broker.Protocol;
+import com.minikafka.broker.BrokerInfo;
+import com.minikafka.broker.Protocol;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;
@@ -17,7 +17,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * Client for interacting with Build Your Own Kafka brokers
+ * Client for interacting with MiniKafka brokers
  */
 public class MiniKafkaClient {
     private static final Logger LOGGER = Logger.getLogger(MiniKafkaClient.class.getName());
