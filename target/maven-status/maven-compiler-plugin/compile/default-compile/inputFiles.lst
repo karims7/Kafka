@@ -1,8 +1,0 @@
-/Users/skarim/Documents/Projects/Kafka-claude/src/main/java/com/minikafka/broker/Broker.java
-/Users/skarim/Documents/Projects/Kafka-claude/src/main/java/com/minikafka/broker/BrokerInfo.java
-/Users/skarim/Documents/Projects/Kafka-claude/src/main/java/com/minikafka/broker/Partition.java
-/Users/skarim/Documents/Projects/Kafka-claude/src/main/java/com/minikafka/broker/Protocol.java
-/Users/skarim/Documents/Projects/Kafka-claude/src/main/java/com/minikafka/broker/ZookeeperClient.java
-/Users/skarim/Documents/Projects/Kafka-claude/src/main/java/com/minikafka/client/MiniKafkaClient.java
-/Users/skarim/Documents/Projects/Kafka-claude/src/main/java/com/minikafka/client/MiniKafkaConsumer.java
-/Users/skarim/Documents/Projects/Kafka-claude/src/main/java/com/minikafka/client/MiniKafkaProducer.java
